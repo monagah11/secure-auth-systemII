@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dashboard – Authentication System</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#18181b;--s1:rgba(255,255,255,0.03);--s2:rgba(255,255,255,0.05);
+  --border:rgba(255,255,255,0.08);--accent:#f97316;--a2:#f43f5e;
+  --red:#ef4444;--green:#10b981;--yellow:#f59e0b;--blue:#3b82f6;
+  --text:#f4f4f5;--muted:#a1a1aa;--mono:'JetBrains Mono',monospace;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(ellipse 70% 40% at 80% 0%,rgba(249,115,22,.1) 0%,transparent 55%),
+  radial-gradient(ellipse 50% 40% at 10% 100%,rgba(244,63,94,.08) 0%,transparent 55%);
+}
+
+/* ── TOP BAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;
+  padding:16px 32px;border-bottom:1px solid var(--border);
+  background:rgba(24,24,27,.8);backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:100;}
+.tb-left{display:flex;align-items:center;gap:16px;}
+.logo{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--a2));
+  border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 4px 12px rgba(249,115,22,.3);}
+.app-name{font-size:16px;font-weight:700;letter-spacing:-.3px;}
+.tb-right{display:flex;align-items:center;gap:14px;}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;
+  font-size:12px;font-weight:600;letter-spacing:.3px;border:1px solid;}
+.chip.admin{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.25);color:#fca5a5;}
+.chip.manager{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.25);color:#fcd34d;}
+.chip.user{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.25);color:#6ee7b7;}
+.btn-sm{padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;
+  border:1px solid var(--border);background:var(--s2);color:var(--text);
+  font-family:'Inter',sans-serif;transition:all .2s;}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent);background:rgba(249,115,22,.1);}
+.clock{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:500;}
+
+/* ── LAYOUT ── */
+.layout{display:grid;grid-template-columns:1fr 380px;gap:0;min-height:calc(100vh - 71px);}
+.main-col{padding:32px;border-right:1px solid var(--border);overflow:auto;}
+.side-col{padding:28px;overflow:auto;}
+
+/* ── WELCOME ── */
+.welcome{background:linear-gradient(135deg,rgba(249,115,22,.15),rgba(244,63,94,.1));
+  border:1px solid rgba(249,115,22,.2);border-radius:20px;padding:32px;
+  margin-bottom:32px;display:flex;align-items:center;justify-content:space-between;
+  animation:up .4s cubic-bezier(0.16,1,0.3,1);box-shadow:0 10px 30px -10px rgba(249,115,22,.15);}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.welcome h2{font-size:22px;font-weight:700;margin-bottom:6px;}
+.welcome p{font-size:14px;color:var(--muted);}
+.we{font-size:48px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.2));}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:32px;}
+.stat{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:20px;
+  transition:all .3s cubic-bezier(0.4,0,0.2,1);}
+.stat:hover{border-color:rgba(249,115,22,.4);transform:translateY(-3px);box-shadow:0 12px 24px -8px rgba(249,115,22,.2);}
+.stat-i{font-size:24px;margin-bottom:12px;}
+.stat-v{font-size:28px;font-weight:800;margin-bottom:4px;}
+.stat-l{font-size:12px;color:var(--muted);font-weight:500;}
+
+/* ── FEATURES GRID ── */
+.section-hd{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:16px;font-weight:700;}
+.section-hd .cnt{font-size:12px;font-weight:600;color:var(--muted);
+  background:var(--s2);border:1px solid var(--border);padding:3px 12px;border-radius:99px;}
+.features{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;}
+.fc{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:24px;
+  cursor:pointer;transition:all .3s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden;}
+.fc::after{content:'';position:absolute;inset:0;opacity:0;
+  background:linear-gradient(135deg,rgba(249,115,22,.05),transparent);transition:opacity .3s;}
+.fc:hover:not(.locked){border-color:rgba(249,115,22,.4);transform:translateY(-4px);box-shadow:0 15px 35px -10px rgba(249,115,22,.2);}
+.fc:hover:not(.locked)::after{opacity:1;}
+.fc.locked{opacity:.4;cursor:not-allowed;}
+.fc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.fc-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;font-size:24px;}
+.fc-icon.p{background:rgba(249,115,22,.15);color:#fdba74;} .fc-icon.r{background:rgba(239,68,68,.15);}
+.fc-icon.g{background:rgba(16,185,129,.15);}  .fc-icon.o{background:rgba(245,158,11,.15);}
+.fc-icon.b{background:rgba(59,130,246,.15);}  .fc-icon.pk{background:rgba(244,63,94,.15);}
+.tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;}
+.tag.ok{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);color:#6ee7b7;}
+.tag.no{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#fca5a5;}
+.fc-title{font-size:15px;font-weight:600;margin-bottom:6px;}
+.fc-desc{font-size:13px;color:var(--muted);line-height:1.5;}
+.role-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;}
+.rc{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600;}
+.rc.a{background:rgba(239,68,68,.15);color:#fca5a5;}
+.rc.m{background:rgba(245,158,11,.15);color:#fcd34d;}
+.rc.u{background:rgba(16,185,129,.15);color:#6ee7b7;}
+
+/* ── RIGHT PANEL ── */
+.panel-card{background:var(--s1);border:1px solid var(--border);border-radius:20px;
+  margin-bottom:24px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.15);}
+.panel-head{display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--border);background:var(--s2);}
+.panel-head h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.panel-dot{width:10px;height:10px;border-radius:50%;}
+.panel-dot.green{background:var(--green);box-shadow:0 0 8px var(--green);}
+.panel-dot.yellow{background:var(--yellow);}
+.copy-btn{font-size:12px;padding:4px 12px;border-radius:99px;cursor:pointer;
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text);font-family:'Inter',sans-serif;
+  font-weight:500;transition:all .2s;}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(249,115,22,.1);}
+
+/* JWT raw */
+.jwt-raw{padding:16px 20px;font-family:var(--mono);font-size:11px;
+  word-break:break-all;line-height:1.8;background:rgba(0,0,0,.2);}
+.jwt-h{color:#fca5a5;} .jwt-p{color:#6ee7b7;} .jwt-s{color:var(--muted);}
+
+/* JWT decoded fields */
+.jwt-fields{padding:16px 20px;}
+.jwt-row{display:flex;justify-content:space-between;align-items:flex-start;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;}
+.jwt-row:last-child{border-bottom:none;padding-bottom:0;}
+.jwt-row:first-child{padding-top:0;}
+.jwt-key{color:var(--muted);font-family:var(--mono);font-size:12px;}
+.jwt-val{font-weight:600;text-align:right;max-width:200px;word-break:break-word;}
+.jwt-val.role-a{color:#fca5a5;} .jwt-val.role-m{color:#fcd34d;} .jwt-val.role-u{color:#6ee7b7;}
+
+/* API tester */
+.api-result{padding:16px 20px;}
+.api-result pre{font-family:var(--mono);font-size:12px;line-height:1.6;
+  background:rgba(0,0,0,.3);border-radius:12px;padding:16px;overflow-x:auto;
+  color:#6ee7b7;min-height:70px;white-space:pre-wrap;word-break:break-all;border:1px solid var(--border);}
+.api-result pre.err{color:#fca5a5;}
+.api-result pre.idle{color:var(--muted);}
+
+/* API buttons */
+.api-btns{display:flex;flex-direction:column;gap:10px;padding:0 20px 16px;}
+.api-btn{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-radius:12px;font-size:13px;font-weight:600;
+  cursor:pointer;border:1px solid var(--border);background:var(--s2);
+  color:var(--text);font-family:'Inter',sans-serif;transition:all .2s;}
+.api-btn:hover{border-color:var(--accent);box-shadow:0 4px 12px rgba(249,115,22,.15);transform:translateY(-1px);}
+.api-btn .ep{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;margin-left:6px;}
+.api-btn .rbadge{font-size:10px;padding:3px 8px;border-radius:99px;font-weight:700;letter-spacing:0.5px;}
+.rbadge.a{background:rgba(239,68,68,.15);color:#fca5a5;}
+.rbadge.m{background:rgba(245,158,11,.15);color:#fcd34d;}
+.rbadge.all{background:rgba(16,185,129,.15);color:#6ee7b7;}
+
+/* Activity */
+.act-list{padding:0 20px 16px;}
+.act-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;}
+.act-item:last-child{border-bottom:none;padding-bottom:0;}
+.act-item:first-child{padding-top:16px;}
+.act-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);
+  z-index:999;display:none;align-items:center;justify-content:center;}
+.overlay.show{display:flex;}
+.modal{background:#18181b;border:1px solid rgba(255,255,255,.1);border-radius:24px;
+  padding:40px;max-width:400px;width:90%;text-align:center;animation:up .3s cubic-bezier(0.16,1,0.3,1);box-shadow:0 25px 50px rgba(0,0,0,.5);}
+.modal .big{font-size:48px;margin-bottom:16px;}
+.modal h3{font-size:20px;font-weight:700;margin-bottom:12px;}
+.modal p{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6;}
+.modal-ok{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),var(--a2));border:none;border-radius:99px;
+  color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 8px 20px -6px rgba(244,63,94,0.5);transition:.2s;}
+.modal-ok:hover{transform:translateY(-2px);box-shadow:0 12px 24px -6px rgba(244,63,94,0.6);}
+
+/* toast */
+.toast{position:fixed;bottom:32px;right:32px;padding:16px 24px;border-radius:16px;
+  font-size:14px;font-weight:500;opacity:0;transform:translateY(16px);
+  transition:all .4s cubic-bezier(0.16,1,0.3,1);z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,.3);}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.ok{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);color:#34d399;backdrop-filter:blur(12px);}
+.toast.fail{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#f87171;backdrop-filter:blur(12px);}
+
+@media(max-width:1024px){
+  .layout{grid-template-columns:1fr;}
+  .side-col{border-top:1px solid var(--border);}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="tb-left">
+    <div class="logo">✨</div>
+    <span class="app-name">Authentication System</span>
+  </div>
+  <div class="tb-right">
+    <span class="clock" id="clock"></span>
+    <div class="chip" id="roleChip">—</div>
+    <button class="btn-sm" onclick="logout()">Sign out 🚪</button>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- LEFT: main content -->
+  <div class="main-col">
+
+    <!-- Welcome -->
+    <div class="welcome">
+      <div>
+        <h2 id="wMsg">Welcome back!</h2>
+        <p id="wSub">Role-based access control is active on your session.</p>
+      </div>
+      <div class="we" id="wEmoji">👋</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats" id="statsGrid"></div>
+
+    <!-- Features -->
+    <div class="section-hd">
+      Available Features <span class="cnt" id="cntBadge">—</span>
+    </div>
+    <div class="features" id="featGrid"></div>
+  </div>
+
+  <!-- RIGHT: token + api tester -->
+  <div class="side-col">
+
+    <!-- JWT Token Inspector -->
+    <div class="panel-card">
+      <div class="panel-head">
+        <h3><div class="panel-dot green"></div> JWT Token</h3>
+        <button class="copy-btn" id="copyBtn" onclick="copyToken()">Copy</button>
+      </div>
+      <div class="jwt-raw" id="jwtRaw">Loading…</div>
+      <div class="jwt-fields" id="jwtFields"></div>
+    </div>
+
+    <!-- Live API Tester -->
+    <div class="panel-card">
+      <div class="panel-head">
+        <h3><div class="panel-dot yellow"></div> Live API Tester</h3>
+      </div>
+      <div class="api-btns">
+        <button class="api-btn" onclick="callApi('/profile')">
+          <span>👤 Profile <span class="ep">/profile</span></span>
+          <span class="rbadge all">ALL</span>
+        </button>
+        <button class="api-btn" onclick="callApi('/manager')">
+          <span>📊 Manager area <span class="ep">/manager</span></span>
+          <span class="rbadge m">Admin / Manager</span>
+        </button>
+        <button class="api-btn" onclick="callApi('/admin')">
+          <span>🔥 Admin area <span class="ep">/admin</span></span>
+          <span class="rbadge a">Admin only</span>
+        </button>
+      </div>
+      <div class="api-result">
+        <pre class="idle" id="apiOut">← Click a button to test your access</pre>
+      </div>
+    </div>
+
+    <!-- Activity -->
+    <div class="panel-card">
+      <div class="panel-head">
+        <h3>📋 Session Activity</h3>
+      </div>
+      <div class="act-list" id="actList"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Locked modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="big">🔒</div>
+    <h3>Access Denied</h3>
+    <p id="modalMsg">You do not have the required privileges to view this section.</p>
+    <button class="modal-ok" onclick="closeModal()">Understood</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN = localStorage.getItem('auth_token');
+const ROLE  = localStorage.getItem('auth_role') || 'User';
+const EMAIL = sessionStorage.getItem('auth_email') || 'user@example.com';
+if (!TOKEN) { window.location.href = '/ui/login'; }
+
+setInterval(() => {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+}, 1000);
+
+const CFG = {
+  Admin:   { emoji:'🔥', cls:'admin',   sub:'Full system access active — Administrator.',
+    stats:[{i:'👥',v:'128',l:'Total Users'},{i:'🛡️',v:'3',l:'Active Roles'},{i:'🔑',v:'24',l:'Sessions'},{i:'⚠️',v:'2',l:'Alerts'}] },
+  Manager: { emoji:'👔', cls:'manager', sub:'Team management access active — Manager.',
+    stats:[{i:'👥',v:'34',l:'Team Members'},{i:'📊',v:'7',l:'Reports'},{i:'✅',v:'12',l:'Tasks Done'},{i:'📅',v:'3',l:'Pending'}] },
+  User:    { emoji:'😎', cls:'user',    sub:'Standard user access active — secure with 2FA.',
+    stats:[{i:'📅',v:'14',l:'Days Active'},{i:'🔐',v:'2FA',l:'Security'},{i:'📝',v:'5',l:'My Tasks'}] },
+};
+const c = CFG[ROLE] || CFG.User;
+
+const chip = document.getElementById('roleChip');
+chip.className = 'chip ' + c.cls; chip.textContent = c.emoji + ' ' + ROLE;
+
+document.getElementById('wMsg').textContent = 'Welcome back, ' + EMAIL.split('@')[0] + '!';
+document.getElementById('wSub').textContent  = c.sub; document.getElementById('wEmoji').textContent = c.emoji;
+
+const sg = document.getElementById('statsGrid');
+c.stats.forEach(s => {
+  sg.innerHTML += `<div class="stat"><div class="stat-i">${s.i}</div><div class="stat-v">${s.v}</div><div class="stat-l">${s.l}</div></div>`;
+});
+
+const FEATS = [
+  {icon:'👤',cls:'p',title:'My Profile',desc:'View and edit your account details and security settings.',roles:['Admin','Manager','User'],ep:'/profile'},
+  {icon:'📊',cls:'b',title:'Reports',desc:'Access team and system analytics reports.',roles:['Admin','Manager'],ep:'/manager'},
+  {icon:'👥',cls:'g',title:'Team Management',desc:'Add, update, or remove team members.',roles:['Admin','Manager'],ep:'/manager'},
+  {icon:'🛡️',cls:'r',title:'User Management',desc:'Create, disable or delete user accounts.',roles:['Admin'],ep:'/admin'},
+  {icon:'🔑',cls:'o',title:'Roles & Permissions',desc:'Define and assign roles system-wide.',roles:['Admin'],ep:'/admin'},
+  {icon:'📋',cls:'pk',title:'Audit Log',desc:'Full history of all system events and user actions.',roles:['Admin'],ep:'/admin'},
+  {icon:'⚙️',cls:'b',title:'System Settings',desc:'Configure global security and system parameters.',roles:['Admin','Manager'],ep:'/manager'},
+  {icon:'📱',cls:'g',title:'2FA Management',desc:'View and reset 2FA for any user.',roles:['Admin'],ep:'/admin'},
+  {icon:'📅',cls:'p',title:'My Activity',desc:'Review your own session and login history.',roles:['Admin','Manager','User'],ep:'/profile'},
+];
+
+const fg = document.getElementById('featGrid'); let accessible = 0;
+FEATS.forEach(f => {
+  const ok = f.roles.includes(ROLE); if (ok) accessible++;
+  const chips = f.roles.map(r => `<span class="rc ${r==='Admin'?'a':r==='Manager'?'m':'u'}">${r}</span>`).join('');
+  fg.innerHTML += `
+    <div class="fc ${ok?'':'locked'}" onclick="onFeat('${ok}','${f.roles.join(',')}','${f.ep}','${f.title}')">
+      <div class="fc-head"><div class="fc-icon ${f.cls}">${f.icon}</div><span class="tag ${ok?'ok':'no'}">${ok?'✓ Access':'🔒 Locked'}</span></div>
+      <div class="fc-title">${f.title}</div><div class="fc-desc">${f.desc}</div><div class="role-chips">${chips}</div>
+    </div>`;
+});
+document.getElementById('cntBadge').textContent = accessible + ' accessible';
+
+function decodeJwt(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); } catch { return null; } }
+
+function renderToken() {
+  if (!TOKEN) return; const parts = TOKEN.split('.');
+  document.getElementById('jwtRaw').innerHTML = `<span class="jwt-h">${parts[0]}</span>.<span class="jwt-p">${parts[1]}</span>.<span class="jwt-s">${parts[2]}</span>`;
+  const pl = decodeJwt(TOKEN); if (!pl) return;
+  const roleMap = {Admin:'role-a',Manager:'role-m',User:'role-u'};
+  const exp = new Date(pl.exp * 1000).toLocaleTimeString();
+  document.getElementById('jwtFields').innerHTML = `
+    <div class="jwt-row"><span class="jwt-key">user_id</span><span class="jwt-val">${pl.user_id||'—'}</span></div>
+    <div class="jwt-row"><span class="jwt-key">email</span><span class="jwt-val">${pl.email||EMAIL}</span></div>
+    <div class="jwt-row"><span class="jwt-key">role</span><span class="jwt-val ${roleMap[pl.role]||''}">${pl.role||ROLE}</span></div>
+    <div class="jwt-row"><span class="jwt-key">expires</span><span class="jwt-val">${exp}</span></div>
+    <div class="jwt-row"><span class="jwt-key">algorithm</span><span class="jwt-val">HS256</span></div>`;
+}
+renderToken();
+
+function copyToken() { navigator.clipboard.writeText(TOKEN || '').then(() => showToast('Token copied!', 'ok')); }
+
+async function callApi(endpoint) {
+  const pre = document.getElementById('apiOut'); pre.className = 'idle'; pre.textContent = 'Calling ' + endpoint + '…';
+  try {
+    const res = await fetch(endpoint, { headers:{ Authorization: TOKEN } });
+    const data = await res.json();
+    pre.className = res.ok ? '' : 'err'; pre.textContent = 'HTTP ' + res.status + '\n\n' + JSON.stringify(data, null, 2);
+    addActivity(res.ok ? 'green' : 'red', (res.ok ? '✅ ' : '❌ ') + 'GET ' + endpoint + ' → ' + res.status);
+  } catch(e) { pre.className = 'err'; pre.textContent = 'Network error: ' + e.message; }
+}
+
+function onFeat(hasAccess, rolesStr, ep, title) {
+  if (hasAccess !== 'true') {
+    document.getElementById('modalMsg').textContent = `"${title}" requires: ${rolesStr}. Your role is ${ROLE}.`;
+    document.getElementById('overlay').classList.add('show'); return;
+  }
+  callApi(ep); document.querySelector('.side-col').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function closeModal() { document.getElementById('overlay').classList.remove('show'); }
+
+const acts = [ {dot:'green', text:'Signed in with 2FA', time:'Just now'}, {dot:'blue', text:'JWT token issued (1h)', time:'Just now'}, {dot:'green', text:'Role assigned: '+ROLE, time:'Session start'} ];
+function renderActs() {
+  document.getElementById('actList').innerHTML = acts.slice(0,8).map(a => `<div class="act-item"><div class="act-dot" style="background:var(--${a.dot})"></div><div style="flex:1;font-weight:500;">${a.text}</div><div style="font-size:11px;color:var(--muted)">${a.time}</div></div>`).join('');
+}
+function addActivity(col, text) { acts.unshift({dot:col, text, time:'Just now'}); renderActs(); }
+renderActs();
+
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function logout() { localStorage.removeItem('auth_token'); localStorage.removeItem('auth_role'); sessionStorage.removeItem('auth_email'); window.location.href = '/ui/login'; }
+</script>
+</body>
+</html>

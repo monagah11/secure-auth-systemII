@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – Authentication System</title>
+  <meta name="description" content="Sign in to your Authentication System account securely." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #18181b;
+      --surface: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.08);
+      --accent: #f97316;
+      --accent2: #f43f5e;
+      --danger: #ef4444;
+      --success: #10b981;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 80% 10%,  rgba(249, 115, 22, 0.1) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 20% 90%, rgba(244, 63, 94, 0.1) 0%, transparent 60%);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      width: 100%; max-width: 440px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      animation: fadeUp .5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .logo { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; margin-bottom: 36px; }
+    .logo-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.3);
+    }
+    .logo-text { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; text-align: center; }
+
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; text-align: center; }
+    .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 32px; text-align: center; }
+
+    .field { margin-bottom: 20px; }
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; margin-left: 4px; }
+
+    input {
+      width: 100%; padding: 14px 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text); font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: all .2s;
+    }
+    input:focus { border-color: var(--accent); background: rgba(255,255,255,0.06); box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.1); }
+    input.valid   { border-color: var(--success); }
+    input.invalid { border-color: var(--danger); }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 48px; }
+    .pw-toggle {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: var(--muted);
+      font-size: 18px; line-height: 1; padding: 4px; transition: color .2s;
+    }
+    .pw-toggle:hover { color: var(--text); }
+
+    .error-msg { font-size: 12px; color: var(--danger); margin-top: 6px; margin-left: 4px; display: none; }
+    .error-msg.show { display: block; }
+
+    .alert-box {
+      padding: 14px 16px; border-radius: 12px; font-size: 13px; font-weight: 500;
+      margin-bottom: 20px; display: none; align-items: center; gap: 10px;
+    }
+    .alert-box.show { display: flex; }
+    .alert-box.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: #fca5a5; }
+
+    .attempts-bar {
+      display: flex; gap: 6px; margin-bottom: 20px;
+    }
+    .attempts-bar span {
+      flex: 1; height: 4px; border-radius: 4px;
+      background: rgba(255,255,255,0.05);
+      transition: background .3s;
+    }
+
+    .btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; border-radius: 99px;
+      color: #fff; font-size: 15px; font-weight: 600; letter-spacing: 0.3px;
+      cursor: pointer; margin-top: 12px;
+      transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.5);
+    }
+    .btn:hover  { transform: translateY(-2px); box-shadow: 0 12px 24px -6px rgba(244, 63, 94, 0.6); }
+    .btn:active { transform: translateY(0); box-shadow: 0 4px 12px -4px rgba(244, 63, 94, 0.5); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .spinner {
+      display: inline-block; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle; margin-right: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .link-row { text-align: center; margin-top: 24px; font-size: 14px; color: var(--muted); }
+    .link-row a { color: var(--text); text-decoration: none; font-weight: 600; transition: color .2s; }
+    .link-row a:hover { color: var(--accent); }
+
+    .toast {
+      position: fixed; bottom: 32px; right: 32px;
+      padding: 16px 24px; border-radius: 16px;
+      font-size: 14px; font-weight: 500;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity .4s cubic-bezier(0.16, 1, 0.3, 1), transform .4s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 9999; max-width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .toast.show    { opacity: 1; transform: translateY(0); }
+    .toast.success { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; backdrop-filter: blur(12px); }
+    .toast.error   { background: rgba(239, 68, 68, 0.15);  border: 1px solid rgba(239, 68, 68, 0.3);  color: #f87171; backdrop-filter: blur(12px); }
+
+    .lockout-timer { font-size: 14px; color: var(--accent); text-align: center; margin-top: 16px; font-weight: 500; display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">✨</div>
+    <span class="logo-text">Authentication System</span>
+  </div>
+  <h1>Welcome back</h1>
+  <p class="subtitle">Sign in to your account</p>
+
+  <div class="alert-box" id="alertBox">
+    <span id="alertIcon">⚠️</span>
+    <span id="alertMsg"></span>
+  </div>
+
+  <div class="attempts-bar" id="attemptsBar" style="display:none">
+    <span id="a1" style="background:var(--danger)"></span>
+    <span id="a2"></span>
+    <span id="a3"></span>
+  </div>
+
+  <form id="loginForm" novalidate>
+
+    <div class="field">
+      <label for="l_email">Email Address</label>
+      <input type="email" id="l_email" placeholder="hello@example.com" autocomplete="email" />
+      <div class="error-msg" id="emailErr">Enter a valid email address.</div>
+    </div>
+
+    <div class="field">
+      <label for="l_password">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="l_password" placeholder="Your secure password" autocomplete="current-password" />
+        <button type="button" class="pw-toggle" id="togglePw" aria-label="Show password">👁️</button>
+      </div>
+      <div class="error-msg" id="pwErr">Password cannot be empty.</div>
+    </div>
+
+    <button type="submit" class="btn" id="loginBtn">Sign In</button>
+    <div class="lockout-timer" id="lockoutMsg"></div>
+  </form>
+
+  <div class="link-row">
+    Don't have an account? <a href="/ui/register">Sign up now</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MAX_ATTEMPTS = 3;
+const LOCKOUT_SECONDS = 30;
+let attempts = 0;
+let lockoutEnd = null;
+
+const emailInp = document.getElementById('l_email');
+const pwInp    = document.getElementById('l_password');
+const btn      = document.getElementById('loginBtn');
+
+document.getElementById('togglePw').addEventListener('click', () => {
+  const show = pwInp.type === 'password';
+  pwInp.type = show ? 'text' : 'password';
+  document.getElementById('togglePw').textContent = show ? '🙈' : '👁️';
+});
+
+function setValid(inp, ok) {
+  inp.classList.toggle('valid', ok);
+  inp.classList.toggle('invalid', !ok);
+}
+
+emailInp.addEventListener('blur', () => {
+  const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInp.value.trim());
+  setValid(emailInp, ok);
+  document.getElementById('emailErr').classList.toggle('show', !ok);
+});
+
+pwInp.addEventListener('blur', () => {
+  const ok = pwInp.value.length > 0;
+  setValid(pwInp, ok);
+  document.getElementById('pwErr').classList.toggle('show', !ok);
+});
+
+function showAlert(msg, type = 'error', icon = '❌') {
+  const box = document.getElementById('alertBox');
+  document.getElementById('alertIcon').textContent = icon;
+  document.getElementById('alertMsg').textContent = msg;
+  box.className = 'alert-box show ' + type;
+}
+function hideAlert() { document.getElementById('alertBox').className = 'alert-box'; }
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function updateAttemptBar() {
+  const bar = document.getElementById('attemptsBar');
+  if (attempts === 0) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  ['a1','a2','a3'].forEach((id, i) => {
+    document.getElementById(id).style.background = i < attempts ? 'var(--danger)' : 'rgba(255,255,255,0.05)';
+  });
+}
+
+function startLockout() {
+  lockoutEnd = Date.now() + LOCKOUT_SECONDS * 1000;
+  btn.disabled = true;
+  const lockEl = document.getElementById('lockoutMsg');
+  lockEl.style.display = 'block';
+  const iv = setInterval(() => {
+    const secs = Math.ceil((lockoutEnd - Date.now()) / 1000);
+    if (secs <= 0) {
+      clearInterval(iv);
+      attempts = 0; lockoutEnd = null; btn.disabled = false;
+      lockEl.style.display = 'none'; updateAttemptBar(); hideAlert();
+    } else {
+      lockEl.textContent = `Too many failed attempts. Try again in ${secs}s`;
+    }
+  }, 500);
+}
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (lockoutEnd && Date.now() < lockoutEnd) return;
+
+  const email = emailInp.value.trim();
+  const pw    = pwInp.value;
+  let valid   = true;
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setValid(emailInp, false); document.getElementById('emailErr').classList.add('show'); valid = false;
+  }
+  if (!pw) {
+    setValid(pwInp, false); document.getElementById('pwErr').classList.add('show'); valid = false;
+  }
+  if (!valid) return;
+
+  hideAlert();
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Authenticating...';
+
+  try {
+    const res  = await fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pw })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      sessionStorage.setItem('auth_email', email);
+      showToast('✅ Verification required. Proceeding...', 'success');
+      setTimeout(() => { window.location.href = '/ui/verify'; }, 1200);
+    } else {
+      attempts++; updateAttemptBar();
+      const remaining = MAX_ATTEMPTS - attempts;
+
+      if (attempts >= MAX_ATTEMPTS) {
+        showAlert('Account temporarily locked.', 'error', '🔒');
+        startLockout();
+      } else {
+        showAlert((data.error || 'Invalid credentials') + ` — ${remaining} attempts remaining.`, 'error');
+      }
+      btn.disabled = false; btn.textContent = 'Sign In';
+    }
+  } catch {
+    showAlert('Network error. Check connection.', 'error', '🌐');
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+});
+</script>
+</body>
+</html>

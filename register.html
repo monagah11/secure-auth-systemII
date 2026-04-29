@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register – Authentication System</title>
+  <meta name="description" content="Create a new account on Authentication System." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #18181b;
+      --surface: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.08);
+      --accent: #f97316;
+      --accent2: #f43f5e;
+      --danger: #ef4444;
+      --success: #10b981;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(249, 115, 22, 0.1) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 90%, rgba(244, 63, 94, 0.1) 0%, transparent 60%);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      width: 100%; max-width: 480px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      animation: fadeUp .5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .logo { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; margin-bottom: 32px; }
+    .logo-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.3);
+    }
+    .logo-text { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; text-align: center; }
+
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; text-align: center; }
+    .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 32px; text-align: center; }
+
+    .field { margin-bottom: 20px; }
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; margin-left: 4px; }
+
+    input, select {
+      width: 100%; padding: 14px 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text); font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none; transition: all .2s;
+    }
+    input:focus, select:focus { border-color: var(--accent); background: rgba(255,255,255,0.06); box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.1); }
+    input.valid   { border-color: var(--success); }
+    input.invalid { border-color: var(--danger); }
+    select option { background: #18181b; }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 48px; }
+    .pw-toggle {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: var(--muted);
+      font-size: 18px; line-height: 1; padding: 4px; transition: color .2s;
+    }
+    .pw-toggle:hover { color: var(--text); }
+
+    .strength-bar { display: flex; gap: 6px; margin-top: 10px; }
+    .strength-bar span {
+      flex: 1; height: 4px; border-radius: 4px;
+      background: rgba(255,255,255,0.05); transition: background .3s;
+    }
+    .strength-label { font-size: 12px; margin-top: 6px; color: var(--muted); min-height: 18px; font-weight: 500; margin-left: 4px; }
+
+    .error-msg { font-size: 12px; color: var(--danger); margin-top: 6px; margin-left: 4px; display: none; }
+    .error-msg.show { display: block; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; margin-left: 4px; }
+
+    .req-list {
+      list-style: none; display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6px 16px; margin-top: 12px; margin-left: 4px;
+    }
+    .req-list li {
+      font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 6px; transition: color .2s;
+    }
+    .req-list li::before { content: '○'; font-size: 10px; transition: content .2s; }
+    .req-list li.met { color: var(--success); }
+    .req-list li.met::before { content: '✓'; }
+
+    .btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; border-radius: 99px;
+      color: #fff; font-size: 15px; font-weight: 600; letter-spacing: 0.3px;
+      cursor: pointer; margin-top: 16px;
+      transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.5);
+    }
+    .btn:hover  { transform: translateY(-2px); box-shadow: 0 12px 24px -6px rgba(244, 63, 94, 0.6); }
+    .btn:active { transform: translateY(0); box-shadow: 0 4px 12px -4px rgba(244, 63, 94, 0.5); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .link-row { text-align: center; margin-top: 24px; font-size: 14px; color: var(--muted); }
+    .link-row a { color: var(--text); text-decoration: none; font-weight: 600; transition: color .2s; }
+    .link-row a:hover { color: var(--accent); }
+
+    .toast {
+      position: fixed; bottom: 32px; right: 32px;
+      padding: 16px 24px; border-radius: 16px; font-size: 14px; font-weight: 500;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity .4s, transform .4s; z-index: 9999; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .toast.show    { opacity: 1; transform: translateY(0); }
+    .toast.success { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; backdrop-filter: blur(12px); }
+    .toast.error   { background: rgba(239, 68, 68, 0.15);  border: 1px solid rgba(239, 68, 68, 0.3);  color: #f87171; backdrop-filter: blur(12px); }
+
+    .spinner {
+      display: inline-block; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .7s linear infinite; vertical-align: middle; margin-right: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">✨</div>
+    <span class="logo-text">Authentication System</span>
+  </div>
+  <h1>Create Account</h1>
+  <p class="subtitle">Join the Authentication System platform</p>
+
+  <form id="registerForm" novalidate>
+    <div class="field">
+      <label for="r_name">Full Name</label>
+      <input type="text" id="r_name" placeholder="Alex Doe" autocomplete="name" />
+      <div class="error-msg" id="nameErr">Name must be at least 2 characters.</div>
+    </div>
+
+    <div class="field">
+      <label for="r_email">Email Address</label>
+      <input type="email" id="r_email" placeholder="alex@example.com" autocomplete="email" />
+      <div class="error-msg" id="emailErr">Enter a valid email address.</div>
+    </div>
+
+    <div class="field">
+      <label for="r_password">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="r_password" placeholder="Create a strong password" autocomplete="new-password" />
+        <button type="button" class="pw-toggle" id="togglePw" aria-label="Show password">👁️</button>
+      </div>
+      <div class="strength-bar">
+        <span id="s1"></span><span id="s2"></span><span id="s3"></span><span id="s4"></span>
+      </div>
+      <div class="strength-label" id="strengthLabel"></div>
+      <ul class="req-list" id="reqs">
+        <li id="req-len">Min 8 characters</li>
+        <li id="req-upper">Uppercase letter</li>
+        <li id="req-lower">Lowercase letter</li>
+        <li id="req-num">Number</li>
+        <li id="req-sym">Special character</li>
+      </ul>
+      <div class="error-msg" id="pwErr">Password does not meet requirements.</div>
+    </div>
+
+    <div class="field">
+      <label for="r_confirm">Confirm Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="r_confirm" placeholder="Repeat your password" autocomplete="new-password" />
+        <button type="button" class="pw-toggle" id="toggleConfirm" aria-label="Show password">👁️</button>
+      </div>
+      <div class="error-msg" id="confirmErr">Passwords do not match.</div>
+    </div>
+
+    <div class="field">
+      <label for="r_role">Account Role</label>
+      <select id="r_role">
+        <option value="User">👤 User Access</option>
+        <option value="Manager">👔 Manager Access</option>
+        <option value="Admin">🔥 Administrator</option>
+      </select>
+      <div class="hint">Role defines your system privileges.</div>
+    </div>
+
+    <button type="submit" class="btn" id="registerBtn">Create Account</button>
+  </form>
+
+  <div class="link-row">
+    Already have an account? <a href="/ui/login">Sign in</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const form     = document.getElementById('registerForm');
+const nameInp  = document.getElementById('r_name');
+const emailInp = document.getElementById('r_email');
+const pwInp    = document.getElementById('r_password');
+const cfInp    = document.getElementById('r_confirm');
+const btn      = document.getElementById('registerBtn');
+
+function togglePw(inputId, btnEl) {
+  const inp = document.getElementById(inputId);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btnEl.textContent = show ? '🙈' : '👁️';
+}
+document.getElementById('togglePw').addEventListener('click', () => togglePw('r_password', document.getElementById('togglePw')));
+document.getElementById('toggleConfirm').addEventListener('click', () => togglePw('r_confirm', document.getElementById('toggleConfirm')));
+
+const rules = {
+  len:   v => v.length >= 8,
+  upper: v => /[A-Z]/.test(v),
+  lower: v => /[a-z]/.test(v),
+  num:   v => /\d/.test(v),
+  sym:   v => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(v),
+};
+
+const levels = [
+  { color: '#ef4444', label: 'Very Weak' },
+  { color: '#f97316', label: 'Weak' },
+  { color: '#eab308', label: 'Fair' },
+  { color: '#10b981', label: 'Strong' },
+];
+
+pwInp.addEventListener('input', () => {
+  const v = pwInp.value; let score = 0;
+  for (const [key, fn] of Object.entries(rules)) {
+    const met = fn(v);
+    document.getElementById('req-' + key).classList.toggle('met', met);
+    if (met) score++;
+  }
+  const bars = [document.getElementById('s1'), document.getElementById('s2'), document.getElementById('s3'), document.getElementById('s4')];
+  const lvl = score <= 2 ? 0 : score === 3 ? 1 : score === 4 ? 2 : 3;
+  bars.forEach((b, i) => b.style.background = i <= lvl && v ? levels[lvl].color : 'rgba(255,255,255,0.05)');
+  document.getElementById('strengthLabel').textContent = v ? levels[lvl].label : '';
+  document.getElementById('strengthLabel').style.color = v ? levels[lvl].color : '';
+});
+
+function setValid(inp, ok) { inp.classList.toggle('valid', ok); inp.classList.toggle('invalid', !ok); }
+
+nameInp.addEventListener('blur', () => {
+  const ok = nameInp.value.trim().length >= 2;
+  setValid(nameInp, ok); document.getElementById('nameErr').classList.toggle('show', !ok);
+});
+
+emailInp.addEventListener('blur', () => {
+  const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInp.value.trim());
+  setValid(emailInp, ok); document.getElementById('emailErr').classList.toggle('show', !ok);
+});
+
+pwInp.addEventListener('blur', () => {
+  const v = pwInp.value; const ok = Object.values(rules).every(fn => fn(v));
+  setValid(pwInp, ok); document.getElementById('pwErr').classList.toggle('show', !ok);
+});
+
+cfInp.addEventListener('blur', () => {
+  const ok = cfInp.value === pwInp.value && cfInp.value.length > 0;
+  setValid(cfInp, ok); document.getElementById('confirmErr').classList.toggle('show', !ok);
+});
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name  = nameInp.value.trim(); const email = emailInp.value.trim();
+  const pw    = pwInp.value; const cf = cfInp.value; const role = document.getElementById('r_role').value;
+  let valid = true;
+
+  if (name.length < 2) { setValid(nameInp, false); document.getElementById('nameErr').classList.add('show'); valid = false; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setValid(emailInp, false); document.getElementById('emailErr').classList.add('show'); valid = false; }
+  if (!Object.values(rules).every(fn => fn(pw))) { setValid(pwInp, false); document.getElementById('pwErr').classList.add('show'); valid = false; }
+  if (cf !== pw || !cf) { setValid(cfInp, false); document.getElementById('confirmErr').classList.add('show'); valid = false; }
+
+  if (!valid) return;
+
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Creating account…';
+
+  try {
+    const res = await fetch('/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password: pw, role }) });
+    const data = await res.json();
+    if (res.ok) {
+      showToast('✅ Account created! Redirecting to 2FA setup.', 'success');
+      setTimeout(() => { window.location.href = '/ui/qrcode?email=' + encodeURIComponent(email); }, 1500);
+    } else {
+      showToast('❌ ' + (data.error || 'Registration failed'), 'error');
+      btn.disabled = false; btn.textContent = 'Create Account';
+    }
+  } catch {
+    showToast('❌ Network error.', 'error'); btn.disabled = false; btn.textContent = 'Create Account';
+  }
+});
+</script>
+</body>
+</html>

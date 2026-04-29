@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify 2FA – Authentication System</title>
+  <meta name="description" content="Enter your two-factor authentication code." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #18181b;
+      --surface: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.08);
+      --accent: #f97316;
+      --accent2: #f43f5e;
+      --danger: #ef4444;
+      --success: #10b981;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      background-image:
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(244, 63, 94, 0.15) 0%, transparent 60%);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      width: 100%; max-width: 440px;
+      text-align: center;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      animation: fadeUp .5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.15), rgba(244, 63, 94, 0.15));
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; margin: 0 auto 28px;
+      box-shadow: 0 8px 24px rgba(244, 63, 94, 0.2);
+    }
+
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+    .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 12px; line-height: 1.6; }
+    .email-badge {
+      display: inline-block;
+      background: rgba(249, 115, 22, 0.1);
+      border: 1px solid rgba(249, 115, 22, 0.2);
+      color: #fdba74; font-size: 12px; font-weight: 500;
+      padding: 6px 16px; border-radius: 99px;
+      margin-bottom: 36px;
+    }
+
+    .otp-row {
+      display: flex; gap: 10px; justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .otp-digit {
+      width: 52px; height: 64px;
+      background: rgba(255,255,255,0.04);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 26px; font-weight: 700; text-align: center;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: all .2s cubic-bezier(0.4, 0, 0.2, 1);
+      caret-color: var(--accent);
+    }
+
+    .otp-digit:focus {
+      border-color: var(--accent); background: rgba(255,255,255,0.06);
+      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.15); transform: translateY(-2px);
+    }
+
+    .otp-digit.filled { border-color: rgba(249, 115, 22, 0.6); }
+    .otp-digit.error  { border-color: var(--danger); animation: shake .35s ease; }
+    .otp-digit.success { border-color: var(--success); }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-6px); }
+      40%      { transform: translateX(6px); }
+      60%      { transform: translateX(-4px); }
+      80%      { transform: translateX(4px); }
+    }
+
+    .otp-error { font-size: 13px; color: var(--danger); margin-bottom: 20px; min-height: 20px; font-weight: 500; }
+
+    .timer-row {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin-bottom: 28px;
+    }
+    .timer-ring { position: relative; width: 40px; height: 40px; }
+    .timer-ring svg { transform: rotate(-90deg); }
+    .timer-ring circle { fill: none; stroke-width: 3; }
+    .timer-ring .track { stroke: rgba(255,255,255,0.08); }
+    .timer-ring .prog  { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .8s linear, stroke .8s linear; }
+    .timer-num {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: var(--text);
+    }
+    .timer-label { font-size: 13px; color: var(--muted); }
+
+    .btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; border-radius: 99px;
+      color: #fff; font-size: 15px; font-weight: 600; letter-spacing: 0.3px;
+      cursor: pointer; transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.5); font-family: 'Inter', sans-serif;
+    }
+    .btn:hover  { transform: translateY(-2px); box-shadow: 0 12px 24px -6px rgba(244, 63, 94, 0.6); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-outline {
+      width: 100%; padding: 14px;
+      background: transparent; border: 1.5px solid var(--border);
+      border-radius: 99px; color: var(--text);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      margin-top: 12px; transition: all .2s; font-family: 'Inter', sans-serif;
+    }
+    .btn-outline:hover { border-color: var(--accent); background: rgba(249, 115, 22, 0.05); color: var(--accent); }
+
+    .spinner {
+      display: inline-block; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .7s linear infinite; vertical-align: middle; margin-right: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed; bottom: 32px; right: 32px;
+      padding: 16px 24px; border-radius: 16px; font-size: 14px; font-weight: 500;
+      opacity: 0; transform: translateY(16px);
+      transition: opacity .4s, transform .4s; z-index: 9999; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .toast.show    { opacity: 1; transform: translateY(0); }
+    .toast.success { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; backdrop-filter: blur(12px); }
+    .toast.error   { background: rgba(239, 68, 68, 0.15);  border: 1px solid rgba(239, 68, 68, 0.3);  color: #f87171; backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="icon">🛡️</div>
+  <h1>Verify Your Identity</h1>
+  <p class="subtitle">Enter the 6-digit code from your authenticator app</p>
+  <div class="email-badge" id="emailBadge">Loading…</div>
+
+  <form id="verifyForm" novalidate>
+    <div class="otp-row" id="otpRow">
+      <input class="otp-digit" id="d0" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="one-time-code" aria-label="Digit 1" />
+      <input class="otp-digit" id="d1" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 2" />
+      <input class="otp-digit" id="d2" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 3" />
+      <input class="otp-digit" id="d3" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 4" />
+      <input class="otp-digit" id="d4" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 5" />
+      <input class="otp-digit" id="d5" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 6" />
+    </div>
+
+    <div class="otp-error" id="otpError"></div>
+
+    <div class="timer-row">
+      <div class="timer-ring">
+        <svg width="40" height="40">
+          <circle class="track" cx="20" cy="20" r="16"></circle>
+          <circle class="prog" id="timerCircle" cx="20" cy="20" r="16"
+                  stroke-dasharray="100.53" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="timer-num" id="timerNum">30</div>
+      </div>
+      <span class="timer-label">Code refreshes every 30 seconds</span>
+    </div>
+
+    <button type="submit" class="btn" id="verifyBtn">Verify Code</button>
+  </form>
+
+  <button class="btn-outline" onclick="window.location.href='/ui/login'">← Back to Login</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const email = sessionStorage.getItem('auth_email') || '';
+document.getElementById('emailBadge').textContent = email || 'Unknown user';
+
+const digits = Array.from({length:6}, (_, i) => document.getElementById('d' + i));
+
+digits.forEach((inp, i) => {
+  inp.addEventListener('input', (e) => {
+    const val = e.target.value.replace(/\D/g, '');
+    inp.value = val.slice(-1);
+    inp.classList.toggle('filled', !!inp.value);
+    if (inp.value && i < 5) digits[i + 1].focus();
+    clearError();
+    if (digits.every(d => d.value)) submitCode();
+  });
+
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && !inp.value && i > 0) {
+      digits[i - 1].value = ''; digits[i - 1].classList.remove('filled'); digits[i - 1].focus();
+    }
+  });
+
+  inp.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    pasted.split('').forEach((ch, j) => {
+      if (digits[j]) { digits[j].value = ch; digits[j].classList.add('filled'); }
+    });
+    if (pasted.length === 6) { digits[5].focus(); setTimeout(submitCode, 100); }
+  });
+});
+
+digits[0].focus();
+
+const CIRC = 100.53; // 2π × 16
+function updateTimer() {
+  const now  = Math.floor(Date.now() / 1000);
+  const secs = 30 - (now % 30);
+  const frac = secs / 30;
+  document.getElementById('timerNum').textContent = secs;
+  document.getElementById('timerCircle').style.strokeDashoffset = CIRC * (1 - frac);
+  document.getElementById('timerCircle').style.stroke =
+    frac > 0.5 ? 'var(--accent)' : frac > 0.2 ? '#f59e0b' : 'var(--danger)';
+}
+setInterval(updateTimer, 500); updateTimer();
+
+function getCode() { return digits.map(d => d.value).join(''); }
+
+function setError(msg) {
+  document.getElementById('otpError').textContent = msg;
+  digits.forEach(d => { d.classList.add('error'); d.classList.remove('filled'); });
+  setTimeout(() => digits.forEach(d => d.classList.remove('error')), 600);
+}
+
+function clearError() { document.getElementById('otpError').textContent = ''; digits.forEach(d => d.classList.remove('error')); }
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+async function submitCode() {
+  const code = getCode();
+  if (code.length !== 6) { setError('Please enter all 6 digits.'); return; }
+  if (!email) { setError('Session expired. Please log in again.'); return; }
+
+  const btn = document.getElementById('verifyBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Verifying…'; clearError();
+
+  try {
+    const res  = await fetch('/verify-2fa', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, code })
+    });
+    const data = await res.json();
+
+    if (res.ok && data.token) {
+      digits.forEach(d => d.classList.add('success'));
+      localStorage.setItem('auth_token', data.token);
+      try {
+        const payload = JSON.parse(atob(data.token.split('.')[1]));
+        localStorage.setItem('auth_role', payload.role || 'User');
+      } catch {}
+      showToast('✅ Identity verified! Redirecting…', 'success');
+      setTimeout(() => { window.location.href = '/ui/dashboard'; }, 1200);
+    } else {
+      setError(data.error || 'Invalid code. Try again.');
+      digits.forEach(d => d.value = ''); digits[0].focus();
+      btn.disabled = false; btn.textContent = 'Verify Code';
+    }
+  } catch {
+    setError('Network error. Please try again.');
+    btn.disabled = false; btn.textContent = 'Verify Code';
+  }
+}
+
+document.getElementById('verifyForm').addEventListener('submit', (e) => { e.preventDefault(); submitCode(); });
+</script>
+</body>
+</html>

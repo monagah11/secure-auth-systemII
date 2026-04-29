@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Setup – Authentication System</title>
+  <meta name="description" content="Scan your QR code to set up two-factor authentication." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #18181b;
+      --surface: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.08);
+      --accent: #f97316;
+      --accent2: #f43f5e;
+      --success: #10b981;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      background-image:
+        radial-gradient(ellipse 70% 60% at 50% 0%, rgba(249, 115, 22, 0.15) 0%, transparent 60%);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      width: 100%; max-width: 500px;
+      text-align: center;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      animation: fadeUp .5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(249, 115, 22, 0.1); border: 1px solid rgba(249, 115, 22, 0.2);
+      color: #fdba74; border-radius: 99px;
+      padding: 6px 18px; font-size: 13px; font-weight: 600;
+      margin-bottom: 24px; letter-spacing: 0.3px;
+    }
+
+    h1 { font-size: 26px; font-weight: 700; margin-bottom: 10px; }
+    .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 36px; line-height: 1.6; }
+
+    .qr-container {
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 32px; position: relative;
+    }
+
+    .qr-frame {
+      background: white; padding: 20px; border-radius: 20px;
+      display: inline-block;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 12px 40px rgba(244, 63, 94, 0.2);
+      position: relative;
+    }
+
+    .qr-frame img { width: 220px; height: 220px; display: block; border-radius: 6px; }
+
+    .qr-corner { position: absolute; width: 28px; height: 28px; border-color: var(--accent); border-style: solid; }
+    .qr-corner.tl { top: -4px; left: -4px; border-width: 4px 0 0 4px; border-radius: 6px 0 0 0; }
+    .qr-corner.tr { top: -4px; right: -4px; border-width: 4px 4px 0 0; border-radius: 0 6px 0 0; }
+    .qr-corner.bl { bottom: -4px; left: -4px; border-width: 0 0 4px 4px; border-radius: 0 0 0 6px; }
+    .qr-corner.br { bottom: -4px; right: -4px; border-width: 0 4px 4px 0; border-radius: 0 0 6px 0; }
+
+    .qr-loading {
+      width: 220px; height: 220px; background: rgba(255,255,255,0.05);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    }
+
+    .steps {
+      text-align: left; background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; margin-bottom: 32px;
+    }
+
+    .steps h3 { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+
+    .step { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+    .step:last-child { margin-bottom: 0; }
+    .step-num {
+      width: 26px; height: 26px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; box-shadow: 0 4px 10px rgba(249, 115, 22, 0.4);
+    }
+    .step-text { font-size: 14px; color: var(--text); line-height: 1.5; padding-top: 3px; }
+    .step-text strong { color: #fdba74; }
+
+    .apps { display: flex; gap: 12px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+    .app-pill {
+      padding: 8px 16px; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); border-radius: 99px;
+      font-size: 13px; color: var(--text); font-weight: 500;
+      display: flex; align-items: center; gap: 8px; transition: border-color .2s;
+    }
+    .app-pill:hover { border-color: var(--accent); }
+
+    .btn {
+      width: 100%; padding: 14px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; border-radius: 99px; color: #fff; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.5); text-decoration: none; display: block; font-family: 'Inter', sans-serif;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -6px rgba(244, 63, 94, 0.6); }
+
+    .btn-outline {
+      width: 100%; padding: 14px; background: transparent; border: 1.5px solid var(--border);
+      border-radius: 99px; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
+      margin-top: 12px; transition: all .2s; font-family: 'Inter', sans-serif;
+    }
+    .btn-outline:hover { border-color: var(--accent); background: rgba(249, 115, 22, 0.05); color: var(--accent); }
+
+    .spinner {
+      width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="badge">🛡️ Two-Factor Authentication</div>
+  <h1>Scan Your QR Code</h1>
+  <p class="subtitle">Use an authenticator app to scan this QR code.<br>You'll need it every time you sign in.</p>
+
+  <div class="qr-container">
+    <div class="qr-frame" id="qrFrame">
+      <div class="qr-corner tl"></div><div class="qr-corner tr"></div>
+      <div class="qr-corner bl"></div><div class="qr-corner br"></div>
+      <div class="qr-loading" id="qrLoading"><div class="spinner"></div></div>
+      <img id="qrImg" src="" alt="QR Code" style="display:none" />
+    </div>
+  </div>
+
+  <div class="apps">
+    <div class="app-pill">📱 Google Auth</div>
+    <div class="app-pill">🔑 Authy</div>
+    <div class="app-pill">🛡️ MS Auth</div>
+  </div>
+
+  <div class="steps">
+    <h3>Setup Steps</h3>
+    <div class="step"><div class="step-num">1</div><div class="step-text">Install <strong>Google Authenticator</strong> or <strong>Authy</strong> on your phone</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text">Tap <strong>+</strong> or <strong>Add Account</strong> in the app</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text">Choose <strong>Scan QR code</strong> and point your camera at the code above</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text">A <strong>6-digit code</strong> will appear — enter it on the next step</div></div>
+  </div>
+
+  <a href="/ui/verify" class="btn" id="continueBtn">Continue to Verify →</a>
+  <button class="btn-outline" onclick="window.location.href='/ui/login'">← Back to Login</button>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const email  = params.get('email') || sessionStorage.getItem('auth_email') || '';
+
+  if (email) {
+    sessionStorage.setItem('auth_email', email);
+    fetch('/qrcode-image?email=' + encodeURIComponent(email))
+      .then(res => res.blob())
+      .then(blob => {
+        const url = URL.createObjectURL(blob);
+        const img = document.getElementById('qrImg');
+        img.src = url; img.style.display = 'block';
+        document.getElementById('qrLoading').style.display = 'none';
+      })
+      .catch(() => {
+        document.getElementById('qrLoading').innerHTML = '<p style="color:#ef4444;font-size:13px;font-weight:500;padding:20px;">⚠️ Could not load QR code</p>';
+      });
+  } else {
+    document.getElementById('qrLoading').innerHTML = '<p style="color:#f59e0b;font-size:13px;font-weight:500;padding:20px;">⚠️ No email provided</p>';
+  }
+</script>
+</body>
+</html>

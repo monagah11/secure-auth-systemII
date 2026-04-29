@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Auth System</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+        }
+
+        h2 { color: #38bdf8; }
+
+        .box {
+            background: #1e293b;
+            padding: 20px;
+            margin: 15px auto;
+            width: 300px;
+            border-radius: 10px;
+        }
+
+        input, select {
+            width: 90%;
+            padding: 8px;
+            margin: 5px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            background: #38bdf8;
+            border: none;
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0ea5e9;
+        }
+
+        #output {
+            background: black;
+            padding: 10px;
+            margin-top: 20px;
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🔐 Secure Auth System</h1>
+
+<div class="box">
+<h2>Register</h2>
+<input id="r_name" placeholder="Name"><br>
+<input id="r_email" placeholder="Email"><br>
+<input id="r_password" placeholder="Password"><br>
+<select id="r_role">
+  <option>User</option>
+  <option>Admin</option>
+  <option>Manager</option>
+</select><br>
+<button onclick="register()">Register</button>
+</div>
+
+<div class="box">
+<h2>Login</h2>
+<input id="l_email" placeholder="Email"><br>
+<input id="l_password" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+</div>
+
+<div class="box">
+<h2>2FA</h2>
+<input id="code" placeholder="Enter Code"><br>
+<button onclick="verify()">Verify</button>
+</div>
+
+<div class="box">
+<h2>Dashboard</h2>
+<button onclick="profile()">Profile</button>
+<button onclick="admin()">Admin</button>
+<button onclick="manager()">Manager</button>
+</div>
+
+<pre id="output"></pre>
+
+<script>
+let token = "";
+
+function show(data){
+  output.innerText = JSON.stringify(data,null,2);
+}
+
+function register(){
+ fetch('/register', {
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body: JSON.stringify({
+    name: r_name.value,
+    email: r_email.value,
+    password: r_password.value,
+    role: r_role.value
+  })
+ }).then(r=>r.json()).then(show);
+}
+
+function login(){
+ fetch('/login',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body: JSON.stringify({
+    email:l_email.value,
+    password:l_password.value
+  })
+ }).then(r=>r.json()).then(show);
+}
+
+function verify(){
+ fetch('/verify-2fa',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body: JSON.stringify({
+    email:l_email.value,
+    code:code.value
+  })
+ }).then(r=>r.json()).then(d=>{
+    token = d.token;
+    show(d);
+ });
+}
+
+function profile(){
+ fetch('/profile',{
+  headers:{'Authorization':token}
+ }).then(r=>r.json()).then(show);
+}
+
+function admin(){
+ fetch('/admin',{
+  headers:{'Authorization':token}
+ }).then(r=>r.json()).then(show);
+}
+
+function manager(){
+ fetch('/manager',{
+  headers:{'Authorization':token}
+ }).then(r=>r.json()).then(show);
+}
+</script>
+
+</body>
+</html>
